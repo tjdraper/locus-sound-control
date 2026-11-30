@@ -3,6 +3,16 @@
     <channel>
         <title>Locus Sound Control</title>
         <item>
+            <title>2026.2</title>
+            <pubDate>Mon, 30 Nov 2026 10:39:38 -0600</pubDate>
+            <link>https://github.com/tjdraper/locus-sound-control</link>
+            <sparkle:version>2026.2</sparkle:version>
+            <sparkle:shortVersionString>2026.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://tjdraper.github.io/locus-sound-control/LocusSoundControl-2026.2.md</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/tjdraper/locus-sound-control/releases/download/v2026.2/LocusSoundControl-2026.2.zip" length="3070329" type="application/octet-stream" sparkle:edSignature="LSmipJP2Ey85sGGYcbRRuqssnZwLzaeIHxcCMRE/kHLPbDI2LmhgxLhmMh5PDdfsvTnmMmJsy6qDirnSDLp/Ag=="/>
+        </item>
+        <item>
             <title>2026.1</title>
             <pubDate>Tue, 29 Sep 2026 15:35:38 -0500</pubDate>
             <link>https://github.com/tjdraper/locus-sound-control</link>
