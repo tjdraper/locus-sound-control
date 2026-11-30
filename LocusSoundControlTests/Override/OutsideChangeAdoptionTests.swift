@@ -76,19 +76,24 @@ struct OutsideChangeAdoptionTests {
         #expect(decision == .adopt(.outsideChange))
     }
 
-    @Test
-    func aKnownDeviceArrivingDoesNotTakeOverAnOverride() {
+    @Test(arguments: [
+        ("airpods", Duration.zero),
+        ("airpods", Duration.seconds(60)),
+        ("headset", Duration.zero),
+        ("headset", Duration.seconds(60)),
+    ])
+    func nothingTakesOverAnOverride(current: String, sinceSettle: Duration) {
         // Act
-        let decision = decide(current: "airpods", expected: "speakers", override: "speakers", sinceSettle: .zero)
+        let decision = decide(current: current, expected: "speakers", override: "speakers", sinceSettle: sinceSettle)
 
         // Assert
-        #expect(decision == .leaveToPriority)
+        #expect(decision == .holdOverride)
     }
 
     @Test
     func aDeviceNeverSeenBeforeIsAdoptedEvenAsTheListSettles() {
         // Act
-        let decision = decide(current: "headset", expected: "speakers", override: "speakers", sinceSettle: .zero)
+        let decision = decide(current: "headset", expected: "speakers", sinceSettle: .zero)
 
         // Assert
         #expect(decision == .adopt(.newDevice))
@@ -101,7 +106,7 @@ struct OutsideChangeAdoptionTests {
         order.entries.append(DeviceEntry(device: device("headset"), isQueued: true))
 
         // Act
-        let decision = decide(current: "headset", expected: "speakers", override: "speakers", sinceSettle: .zero, order: order)
+        let decision = decide(current: "headset", expected: "speakers", sinceSettle: .zero, order: order)
 
         // Assert
         #expect(decision == .adopt(.newDevice))

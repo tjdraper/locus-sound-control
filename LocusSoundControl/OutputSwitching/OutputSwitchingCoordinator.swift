@@ -101,6 +101,10 @@ final class OutputSwitchingCoordinator {
                 taken as macOS's own pick rather than a choice
                 """
             )
+        } else if adoption == .holdOverride {
+            Self.log.info(
+                "The output moved \(self.sinceSettleDescription, privacy: .public) while an override is active, so it goes back"
+            )
         } else if lastDecided == inputs {
             return
         }

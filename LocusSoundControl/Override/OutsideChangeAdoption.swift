@@ -15,6 +15,11 @@ nonisolated enum OutsideChangeAdoption {
 
         /// Close enough behind a device list change to be macOS's own pick, so priority decides.
         case leaveToPriority
+
+        /// An override ends only when it is cancelled or its device leaves. macOS routing to AirPods
+        /// on its own reports exactly like a choice made in Control Center, so adopting either
+        /// would let the AirPods take over.
+        case holdOverride
     }
 
     enum Reason: Equatable {
@@ -48,6 +53,7 @@ nonisolated enum OutsideChangeAdoption {
         guard let current, let expectedUID, current.uid != expectedUID, current.uid != overrideUID
         else { return .nothingToAdopt }
 
+        if overrideUID != nil { return .holdOverride }
         if order.entry(forUID: current.uid)?.isQueued != false { return .adopt(.newDevice) }
         if let sinceSettle, sinceSettle < settleGrace { return .leaveToPriority }
         return .adopt(.outsideChange)
