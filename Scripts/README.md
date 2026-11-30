@@ -76,16 +76,15 @@ Slice 7 syncs through iCloud key-value storage, and a Developer ID build can onl
 
 ### Notarization credentials
 
-Create an App Store Connect API key (App Store Connect → Users and Access → Integrations → Team Keys) with the Developer role, download the `.p8`, then:
+Notarizing uses the team's App Store Connect API key, the same one the other apps' release scripts use, read from 1Password at the start of each run. Touch ID asks once. The key is kept in a private temporary folder and deleted when the run ends, however it ends.
 
-```
-xcrun notarytool store-credentials "LocusSoundControl" \
-  --key ~/Downloads/AuthKey_XXXXXXXX.p8 \
-  --key-id XXXXXXXX \
-  --issuer <issuer-uuid>
-```
+If the key isn't set up yet:
 
-The profile name is per app here, so this is a second profile alongside Locus Launcher's rather than a shared one. The name must match the default in `release.sh`, or set `LOCUS_SOUND_CONTROL_NOTARY_PROFILE` to whatever you used. The `.p8` can be deleted afterwards; the credentials live in the Keychain.
+1. App Store Connect → Users and Access → Integrations → Team Keys → **+**, with the **Admin** role, and download the `.p8`. Apple only lets you download it once.
+2. In 1Password, create an item named **Apple Developer Account Admin Key** in the **Private** vault, with the fields **Key ID** and **Issuer ID** (shown above the keys list), and attach `AuthKey_<Key ID>.p8`.
+3. In 1Password → Settings → Developer, turn on **Integrate with 1Password CLI**, and install the CLI with `brew install 1password-cli`.
+
+To keep the item somewhere else, set `LOCUS_ASC_OP_ITEM` to its reference, such as `op://Work/Some Other Item`.
 
 ### Sparkle signing key
 

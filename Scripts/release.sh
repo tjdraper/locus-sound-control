@@ -13,7 +13,8 @@ readonly APP_NAME="Locus Sound Control"
 readonly ARTIFACT_NAME="LocusSoundControl"
 readonly GITHUB_REPO="tjdraper/locus-sound-control"
 
-readonly NOTARY_PROFILE="${LOCUS_SOUND_CONTROL_NOTARY_PROFILE:-LocusSoundControl}"
+# The team's App Store Connect API key, shared with the other apps' release scripts.
+readonly ASC_OP_ITEM="${LOCUS_ASC_OP_ITEM:-op://Private/Apple Developer Account Admin Key}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 readonly REPO_ROOT="$PWD"
@@ -79,8 +80,28 @@ git rev-parse --verify --quiet "refs/tags/v$VERSION" >/dev/null \
 security find-identity -v -p codesigning | grep -q "Developer ID Application" \
     || fail "no Developer ID Application certificate in the keychain (see Scripts/README.md)"
 
-xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" --output-format json >/dev/null 2>&1 \
-    || fail "notarytool profile '$NOTARY_PROFILE' is missing or invalid (see Scripts/README.md)"
+command -v op >/dev/null \
+    || fail "the 1Password CLI is missing; install it with 'brew install 1password-cli' (see Scripts/README.md)"
+
+# notarytool only takes the key as a file, so it's written somewhere private for the length of the
+# run and removed on the way out, however the run ends.
+ASC_KEY_DIR="$(mktemp -d)"
+readonly ASC_KEY_DIR
+trap 'rm -rf "$ASC_KEY_DIR"' EXIT
+
+ASC_KEY_ID="$(op read "$ASC_OP_ITEM/Key ID")" || fail "couldn't read the Key ID from $ASC_OP_ITEM"
+ASC_ISSUER_ID="$(op read "$ASC_OP_ITEM/Issuer ID")" || fail "couldn't read the Issuer ID from $ASC_OP_ITEM"
+readonly ASC_KEY_ID ASC_ISSUER_ID
+readonly ASC_KEY_PATH="$ASC_KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
+op read --out-file "$ASC_KEY_PATH" "$ASC_OP_ITEM/AuthKey_$ASC_KEY_ID.p8" >/dev/null \
+    || fail "couldn't read AuthKey_$ASC_KEY_ID.p8 from $ASC_OP_ITEM"
+readonly NOTARY_KEY=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
+
+# Apple's reason is the only clue to most refusals, such as an agreement waiting to be accepted.
+if ! notary_check="$(xcrun notarytool history "${NOTARY_KEY[@]}" --output-format json 2>&1)"; then
+    echo "$notary_check" >&2
+    fail "Apple's notary service turned down the API key in $ASC_OP_ITEM (see Scripts/README.md)"
+fi
 
 # --- Sparkle tools ---------------------------------------------------------
 
@@ -163,7 +184,7 @@ step "Zipping for notarization"
 ditto -c -k --keepParent "$EXPORTED_APP" "$ZIP"
 
 step "Notarizing (this waits for Apple)"
-xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun notarytool submit "$ZIP" "${NOTARY_KEY[@]}" --wait
 
 step "Stapling"
 xcrun stapler staple "$EXPORTED_APP"
